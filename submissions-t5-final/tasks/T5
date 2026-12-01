@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")"
+exec ros2 launch "$PWD/t5.launch.py" "$@"

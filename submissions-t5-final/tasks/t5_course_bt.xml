@@ -1,0 +1,32 @@
+<root main_tree_to_execute="CourseNavigation">
+  <BehaviorTree ID="CourseNavigation">
+    <RecoveryNode number_of_retries="12">
+      <PipelineSequence>
+        <DistanceController distance="0.9" global_frame="map" robot_base_frame="trunk">
+          <RecoveryNode number_of_retries="1">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <ClearEntireCostmap service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </DistanceController>
+        <RecoveryNode number_of_retries="1">
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <ClearEntireCostmap service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback>
+        <GoalUpdated/>
+        <RoundRobin>
+          <Sequence>
+            <ClearEntireCostmap service_name="local_costmap/clear_entirely_local_costmap"/>
+            <Wait wait_duration="2.0"/>
+          </Sequence>
+          <BackUp backup_dist="0.20" backup_speed="0.08"/>
+          <Sequence>
+            <ClearEntireCostmap service_name="global_costmap/clear_entirely_global_costmap"/>
+            <Wait wait_duration="3.0"/>
+          </Sequence>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
